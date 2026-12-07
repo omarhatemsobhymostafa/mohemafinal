@@ -1,5 +1,5 @@
 import Image from "next/image";
-import ScrollReavel from "../components/ScrollReavel";
+import ScrollReavel from "../components/ui/ScrollReavel";
 import { createPageMetadata } from "../lib/seo";
 
 export const metadata = createPageMetadata({

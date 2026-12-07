@@ -7,9 +7,13 @@ registration, login, pregnancy tracking, and weekly content.
 ## Run locally
 
 1. Install dependencies with `npm install`.
-2. Create `.env.local` and set `NEXT_PUBLIC_API_URL` to the backend origin.
-   Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to your Google OAuth web client ID to
-   enable Google sign-in.
+2. Copy `.env.example` to `.env.local` and set the values you need:
+   - `NEXT_PUBLIC_API_URL` selects the backend origin (defaults to the hosted
+     Femora backend).
+   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` enables Google sign-in.
+   - `GEMINI_API_KEY` enables AI advice. Keep this server-side; do not rename it
+     with a `NEXT_PUBLIC_` prefix.
+   - `NEXT_PUBLIC_ANDROID_APK_URL` sets the downloadable Android APK URL.
 3. Start the frontend with `npm run dev`.
 
 The backend must be running and configured with its MongoDB connection and JWT
@@ -20,10 +24,16 @@ backend; admin access is determined by the account's `role` in the database.
 ## Main frontend structure
 
 - `app/components/auth/` contains authentication state and login/signup UI.
+- `app/components/admin/` contains the week editor and its field/list components.
+- `app/components/dashboard/` contains the dashboard cards and pregnancy
+  calculation helpers.
+- `app/components/home/` contains the Android download card.
+- `app/components/journey/` contains the week selector, navigation links, and
+  week grouping helpers.
 - `app/components/layout/` contains the shared header and mobile navigation.
-- `app/components/pregnancy/` contains weekly advice and journey selection UI.
-- `app/lib/api.ts` centralizes backend requests, bearer-token handling, and API
-  errors.
+- `app/components/ui/` contains shared loading, error, and reveal components.
+- `app/lib/api/` separates request transport, configuration, errors, types, and
+  auth, pregnancy, and week endpoint functions.
 - `app/dashboard/` and `app/panel/` contain pregnancy tracking and admin pages.
 - `app/journey/` displays weekly pregnancy content from the backend.
 

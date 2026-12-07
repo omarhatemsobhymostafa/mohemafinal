@@ -9,14 +9,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { apiRequest, ApiError, AUTH_TOKEN_KEY } from "../../lib/api";
+import {
+  getCurrentUser,
+  signInWithGoogleCredential,
+  signInWithPassword,
+  signUpWithPassword,
+} from "../../lib/api/auth";
+import { AUTH_TOKEN_KEY } from "../../lib/api/config";
+import { ApiError } from "../../lib/api/client";
+import type { AuthUser } from "../../lib/api/types";
 
-export type AuthUser = {
-  id: string;
-  name: string;
-  email: string;
-  role: "mom" | "doctor" | "admin";
-};
+export type { AuthUser } from "../../lib/api/types";
 
 type AuthStatus =
   | "loading"
@@ -41,57 +44,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [error, setError] = useState<string | null>(null);
 
- 
-useEffect(() => {
-  let cancelled = false;
+  useEffect(() => {
+    let cancelled = false;
 
-  async function checkSession() {
-    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    async function checkSession() {
+      const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
 
-    if (!token) {
-      if (!cancelled) {
-        setStatus("unauthenticated");
-      }
-      return;
-    }
-
-    try {
-      const result = await apiRequest<{ user: AuthUser }>("/api/v1/me");
-
-      if (cancelled) return;
-
-      setUser(result.user);
-      setError(null);
-      setStatus("authenticated");
-    } catch (requestError: unknown) {
-      if (cancelled) return;
-
-      if (
-        requestError instanceof ApiError &&
-        requestError.status === 401
-      ) {
-        window.localStorage.removeItem(AUTH_TOKEN_KEY);
-        setUser(null);
-        setStatus("unauthenticated");
+      if (!token) {
+        if (!cancelled) {
+          setStatus("unauthenticated");
+        }
         return;
       }
 
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "تعذر التحقق من الحساب.",
-      );
-      setStatus("error");
+      try {
+        const currentUser = await getCurrentUser();
+
+        if (cancelled) return;
+
+        setUser(currentUser);
+        setError(null);
+        setStatus("authenticated");
+      } catch (requestError: unknown) {
+        if (cancelled) return;
+
+        if (
+          requestError instanceof ApiError &&
+          requestError.status === 401
+        ) {
+          window.localStorage.removeItem(AUTH_TOKEN_KEY);
+          setUser(null);
+          setStatus("unauthenticated");
+          return;
+        }
+
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "تعذر التحقق من الحساب.",
+        );
+        setStatus("error");
+      }
     }
-  }
 
-  void checkSession();
+    void checkSession();
 
-  return () => {
-    cancelled = true;
-  };
-}, []);
-
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const saveSession = useCallback((token: string, nextUser: AuthUser) => {
     window.localStorage.setItem(AUTH_TOKEN_KEY, token);
@@ -102,13 +103,7 @@ useEffect(() => {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
-      const result = await apiRequest<{ token: string; user: AuthUser }>(
-        "/api/v1/login",
-        {
-          method: "POST",
-          body: JSON.stringify({ email, password }),
-        },
-      );
+      const result = await signInWithPassword(email, password);
       saveSession(result.token, result.user);
     },
     [saveSession],
@@ -116,13 +111,7 @@ useEffect(() => {
 
   const signInWithGoogle = useCallback(
     async (credential: string) => {
-      const result = await apiRequest<{ token: string; user: AuthUser }>(
-        "/api/v1/google",
-        {
-          method: "POST",
-          body: JSON.stringify({ credential }),
-        },
-      );
+      const result = await signInWithGoogleCredential(credential);
       saveSession(result.token, result.user);
     },
     [saveSession],
@@ -130,13 +119,7 @@ useEffect(() => {
 
   const signUp = useCallback(
     async (name: string, email: string, password: string) => {
-      const result = await apiRequest<{ token: string; user: AuthUser }>(
-        "/api/v1/signup",
-        {
-          method: "POST",
-          body: JSON.stringify({ name, email, password }),
-        },
-      );
+      const result = await signUpWithPassword(name, email, password);
       saveSession(result.token, result.user);
     },
     [saveSession],

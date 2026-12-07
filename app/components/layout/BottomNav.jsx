@@ -23,6 +23,12 @@ const BottomNav = () => {
       active: pathname.startsWith("/journey"),
     },
     {
+      href: "/child-journey",
+      icon: "child_care",
+      label: "نمو الطفل",
+      active: pathname.startsWith("/child-journey"),
+    },
+    {
       href: "/product",
       icon: "auto_stories",
       label: "قرة عيني",

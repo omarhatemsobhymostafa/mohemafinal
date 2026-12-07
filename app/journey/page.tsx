@@ -1,5 +1,5 @@
 
-import WeekSelector from "../components/pregnancy/WeekSelector";
+import WeekSelector from "../components/journey/WeekSelector";
 import { createPageMetadata } from "../lib/seo";
 
 export const metadata = createPageMetadata({

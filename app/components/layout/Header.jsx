@@ -12,6 +12,7 @@ const Header = () => {
   const navLinks = [
     { name: user ? "لوحة الحمل" : "الرئيسية", path: user ? "/dashboard" : "/" },
     { name: "أسبوع بأسبوع", path: "/journey/week_4" },
+    { name: "نمو الطفل", path: "/child-journey" },
     { name: "قرة عيني", path: "/product" },
     ...(user?.role === "admin" ? [{ name: "لوحة الإدارة", path: "/panel" }] : []),
   ];
@@ -33,7 +34,10 @@ const Header = () => {
         {/* Navigation */}
         <ul className="hidden flex-row-reverse items-center gap-8 md:flex">
           {navLinks.map((link) => {
-            const isActive = pathname === link.path;
+            const isActive =
+              pathname === link.path ||
+              (link.path === "/child-journey" &&
+                pathname.startsWith("/child-journey/"));
 
             return (
               <li key={link.path}>

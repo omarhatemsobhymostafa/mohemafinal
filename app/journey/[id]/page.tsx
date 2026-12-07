@@ -1,10 +1,10 @@
-import WeekSelector from "../../components/pregnancy/WeekSelector";
+import WeekSelector from "../../components/journey/WeekSelector";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Ai from "../../components/pregnancy/Ai";
-import ScrollReavel from "../../components/ScrollReavel";
+import Ai from "../../components/dashboard/Ai";
+import ScrollReavel from "../../components/ui/ScrollReavel";
 import { createPageMetadata } from "../../lib/seo";
-import { API_BASE_URL } from "../../lib/api";
+import { API_BASE_URL } from "../../lib/api/config";
 
 type WeekData = {
   weekNumber: string;

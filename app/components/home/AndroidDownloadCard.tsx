@@ -2,7 +2,7 @@
 
 import { Capacitor } from "@capacitor/core";
 import { useState } from "react";
-import { ANDROID_APK_URL } from "../lib/android-apk";
+import { ANDROID_APK_URL } from "../../lib/android-apk";
 
 type DownloadState = "idle" | "downloading" | "preparing" | "complete" | "error";
 
