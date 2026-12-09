@@ -12,16 +12,8 @@ export const metadata: Metadata = {
     description:
       "ابدئي متابعة حملكِ وتطور طفلكِ أسبوعًا بأسبوع مع حساب Femora.",
     siteName: "Femora",
-    locale: "ar_AR",
+    locale: "ar_EG",
     type: "website",
-  },
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
   },
 };
 

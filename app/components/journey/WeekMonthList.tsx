@@ -7,15 +7,21 @@ type WeekMonthListProps = {
   weeks: PregnancyWeek[];
   pathname: string;
   activeWeekRef: RefObject<HTMLAnchorElement | null>;
+  scrollContainerRef: RefObject<HTMLDivElement | null>;
 };
 
 export default function WeekMonthList({
   weeks,
   pathname,
   activeWeekRef,
+  scrollContainerRef,
 }: WeekMonthListProps) {
   return (
-    <div className="hide-scrollbar flex gap-4 overflow-x-auto pb-2">
+    <div
+      className="hide-scrollbar flex gap-4 overflow-x-auto pb-2 scroll-smooth"
+      id="week-month-scroller"
+      ref={scrollContainerRef}
+    >
       {PREGNANCY_MONTHS.map((month) => {
         const monthWeeks = weeks.filter((item) => {
           const week = getWeekNumber(item.weekNumber);

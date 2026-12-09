@@ -15,11 +15,21 @@ const BottomNav = () => {
 
   const navItems = [
     {
-      href: dashboardPath,
-      icon: "dashboard",
-      label: user ? "لوحتي" : "لوحة التحكم",
-      active: pathname.startsWith("/dashboard"),
+      href: user ? "/home" : dashboardPath,
+      icon: "home",
+      label: user ? "الرئيسية" : "لوحة التحكم",
+      active: user
+        ? pathname.startsWith("/home")
+        : pathname.startsWith("/dashboard"),
     },
+    ...(user
+      ? [{
+          href: "/dashboard",
+          icon: "pregnant_woman",
+          label: "لوحة الحمل",
+          active: pathname.startsWith("/dashboard"),
+        }]
+      : []),
     {
       href: "/journey/week_4",
       icon: "calendar_month",
@@ -31,12 +41,6 @@ const BottomNav = () => {
       icon: "child_care",
       label: "نمو الطفل",
       active: pathname.startsWith("/child-journey"),
-    },
-    {
-      href: "/product",
-      icon: "auto_stories",
-      label: "قرة عيني",
-      active: pathname.startsWith("/product"),
     },
     ...(user?.role === "admin"
       ? [{
@@ -72,7 +76,7 @@ const BottomNav = () => {
               href={item.href}
               className={`
                 relative flex flex-col items-center
-                px-4 py-2
+                px-2 py-2 sm:px-4
                 transition-all duration-200
                 ${
                   item.active

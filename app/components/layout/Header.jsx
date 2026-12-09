@@ -14,11 +14,11 @@ const Header = () => {
       : "/dashboard";
 
   const navLinks = [
-    { name: user ? "لوحة الحمل" : "الرئيسية", path: user ? "/dashboard" : "/" },
+    { name: "الرئيسية", path: user ? "/home" : "/" },
     ...(!user ? [{ name: "لوحة التحكم", path: dashboardPath }] : []),
+    ...(user ? [{ name: "لوحة الحمل", path: "/dashboard" }] : []),
     { name: "أسبوع بأسبوع", path: "/journey/week_4" },
     { name: "نمو الطفل", path: "/child-journey" },
-    { name: "قرة عيني", path: "/product" },
     ...(user?.role === "admin" ? [{ name: "لوحة الإدارة", path: "/panel" }] : []),
   ];
 
@@ -28,7 +28,7 @@ const Header = () => {
         
 
         <Link
-          href={user ? "/dashboard" : "/"}
+          href={user ? "/home" : "/"}
           className="flex cursor-pointer items-center gap-4"
         >
           <span className="text-xl font-bold text-primary md:text-2xl">
@@ -37,10 +37,11 @@ const Header = () => {
         </Link>
 
         {/* Navigation */}
-        <ul className="hidden flex-row-reverse items-center gap-8 md:flex">
+        <ul className="hidden flex-row-reverse items-center gap-3 md:flex lg:gap-5 xl:gap-8">
           {navLinks.map((link) => {
             const isActive =
               pathname === link.path ||
+              (link.path === "/panel" && pathname.startsWith("/panel/")) ||
               (link.path === "/child-journey" &&
                 pathname.startsWith("/child-journey/"));
 
@@ -48,7 +49,7 @@ const Header = () => {
               <li key={link.path}>
                 <Link
                   href={link.path}
-                  className={`text-sm font-medium ${
+                  className={`whitespace-nowrap text-sm font-medium ${
                     isActive
                       ? "border-b-2 border-primary pb-1 font-bold text-primary"
                       : "text-on-surface-variant"
@@ -62,7 +63,7 @@ const Header = () => {
         </ul>
 
         {/* CTA and authentication */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex xl:gap-3">
           {user ? (
             <>
               <Link

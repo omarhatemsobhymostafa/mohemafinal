@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const BASE_URL = "https://mohema.vercel.app";
+import { BASE_URL } from "./lib/seo";
 
 export const dynamic = "force-static";
 
@@ -9,10 +8,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/journey", "/journey/", "/product", "/product/"],
+        allow: ["/", "/journey", "/journey/", "/child-journey", "/child-journey/"],
         disallow: [
           "/api",
           "/dashboard",
+          "/home",
           "/panel",
           "/sign-in",
           "/signup",

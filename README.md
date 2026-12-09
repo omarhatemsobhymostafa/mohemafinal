@@ -24,7 +24,7 @@ backend; admin access is determined by the account's `role` in the database.
 ## Main frontend structure
 
 - `app/components/auth/` contains authentication state and login/signup UI.
-- `app/components/admin/` contains the week editor and its field/list components.
+- `app/components/admin/` contains the pregnancy-week editor.
 - `app/components/dashboard/` contains the dashboard cards and pregnancy
   calculation helpers.
 - `app/components/home/` contains the Android download card.
@@ -33,9 +33,11 @@ backend; admin access is determined by the account's `role` in the database.
 - `app/components/layout/` contains the shared header and mobile navigation.
 - `app/components/ui/` contains shared loading, error, and reveal components.
 - `app/lib/api/` separates request transport, configuration, errors, types, and
-  auth, pregnancy, and week endpoint functions.
-- `app/dashboard/` and `app/panel/` contain pregnancy tracking and admin pages.
-- `app/journey/` displays weekly pregnancy content from the backend.
+  auth, pregnancy, week, and child-growth endpoint functions.
+- `app/dashboard/` and `app/panel/` contain pregnancy tracking and admin pages;
+  admins can edit pregnancy weeks.
+- `app/journey/` displays weekly pregnancy content from the backend, while
+  `app/child-journey/` displays growth stages from the backend.
 
 The Express API is in `../femora-backend/`, with endpoint mappings in
 `routes/`, request handlers in `controllers/`, and MongoDB schemas in `models/`.

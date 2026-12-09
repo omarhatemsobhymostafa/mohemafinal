@@ -26,7 +26,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
   useEffect(() => {
     if (status === "authenticated" && user) {
-      router.replace("/dashboard");
+      router.replace("/home");
     }
   }, [router, status, user]);
 

@@ -12,12 +12,12 @@ export default function HomePage() {
 
   useEffect(() => {
     if (user) {
-      router.replace("/dashboard");
+      router.replace("/home");
     }
   }, [router, user]);
 
   const getStartedHref = user
-    ? "/dashboard"
+    ? "/home"
     : "/signup";
 
   return (

@@ -12,7 +12,7 @@ export type Pregnancy = {
   currentDay: number;
 };
 
-export type ChildGrowthData = {
+export type GrowthStage = {
   id: number;
   year: string;
   monthWeek: string;
@@ -36,12 +36,6 @@ export type TrackedChild = {
   _id: string;
   name: string;
   birthDate: string;
-  growthData?: ChildGrowthData | null;
-};
-
-export type ChildDevelopmentStage = ChildGrowthData & {
-  stageName: string;
-  ageLabel: string;
 };
 
 export type PregnancyWeek = {

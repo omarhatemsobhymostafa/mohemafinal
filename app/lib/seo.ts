@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 export const BASE_URL = "https://mohema.vercel.app";
 export const SITE_NAME = "Femora";
 export const DEFAULT_DESCRIPTION =
-  "Femora تساعدك في متابعة الحمل أسبوعًا بأسبوع، ومعرفة تطورات الجنين وأهم النصائح والمعلومات خلال رحلة الحمل والأمومة.";
+  "تابعي الحمل أسبوعًا بأسبوع ونمو طفلك مع Femora؛ معلومات وأدوات تساعدكِ في رحلة الأمومة.";
+export const DEFAULT_TITLE = "Femora | متابعة الحمل ونمو الطفل";
 
 export const SOCIAL_IMAGE = {
   url: "/og-image.png",
@@ -54,7 +55,7 @@ export function createPageMetadata({
     alternates: { canonical: path },
     openGraph: {
       type,
-      locale: "ar_AR",
+      locale: "ar_EG",
       url,
       siteName: SITE_NAME,
       title,

@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "../components/auth/AuthProvider";
-import ChildrenManager from "../components/dashboard/ChildrenManager";
+import ChildrenDashboard from "../components/dashboard/ChildrenDashboard";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
-import DashboardWelcome from "../components/dashboard/DashboardWelcome";
 import PregnancyDateCalculator from "../components/dashboard/PregnancyDateCalculator";
 import PregnancyProgressCard from "../components/dashboard/PregnancyProgressCard";
 import { getPregnancyStats } from "../components/dashboard/pregnancy-stats";
@@ -65,6 +64,16 @@ export default function HomePage() {
       cancelled = true;
     };
   }, [router, status]);
+
+  useEffect(() => {
+    if (isLoadingPregnancy || !window.location.hash) return;
+
+    const targetId = window.location.hash.slice(1);
+    document.getElementById(targetId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [isLoadingPregnancy]);
 
   async function savePregnancyDate() {
     if (!user || !lastPeriod) return;
@@ -153,11 +162,6 @@ export default function HomePage() {
         />
 
         <section className="grid w-full grid-cols-1 items-start gap-4 px-4 pb-6 pt-4 sm:gap-5 lg:px-8 xl:grid-cols-12 xl:gap-6">
-        <DashboardWelcome
-          userName={user.name}
-          pregnancyStats={pregnancyStats}
-        />
-
           <PregnancyDateCalculator
             lastPeriod={lastPeriod}
             pregnancyStats={pregnancyStats}
@@ -168,7 +172,7 @@ export default function HomePage() {
           />
           <PregnancyProgressCard pregnancyStats={pregnancyStats} />
         </section>
-        <ChildrenManager />
+        <ChildrenDashboard />
       </div>
     </main>
   );

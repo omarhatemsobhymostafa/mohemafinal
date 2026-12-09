@@ -12,16 +12,8 @@ export const metadata: Metadata = {
     description:
       "تابعي رحلة حملكِ وبياناتكِ المحفوظة عبر تسجيل الدخول إلى Femora.",
     siteName: "Femora",
-    locale: "ar_AR",
+    locale: "ar_EG",
     type: "website",
-  },
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
   },
 };
 

@@ -7,6 +7,7 @@ import { AuthProvider } from "./components/auth/AuthProvider";
 import {
   BASE_URL,
   DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
   SITE_NAME,
   SOCIAL_IMAGE,
 } from "./lib/seo";
@@ -28,7 +29,7 @@ const publicSans = Public_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: SITE_NAME + " | دليلك في رحلة الحمل والأمومة",
+    default: DEFAULT_TITLE,
     template: "%s | Femora",
   },
   description: DEFAULT_DESCRIPTION,
@@ -42,26 +43,31 @@ export const metadata: Metadata = {
     "أعراض الحمل",
     "نصائح الحمل",
     "الأمومة",
-    "قرة عيني",
   ],
   authors: [{ name: "Femora" }],
   creator: "Femora",
   publisher: "Femora",
   applicationName: "Femora",
   category: "health",
+  referrer: "strict-origin-when-cross-origin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   alternates: { canonical: BASE_URL },
   openGraph: {
     type: "website",
-    locale: "ar_AR",
+    locale: "ar_EG",
     url: BASE_URL,
     siteName: "Femora",
-    title: SITE_NAME + " | دليلك في رحلة الحمل والأمومة",
+    title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     images: [SOCIAL_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_NAME + " | دليلك في رحلة الحمل والأمومة",
+    title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     images: [SOCIAL_IMAGE.url],
   },
@@ -102,10 +108,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([
-              { "@context": "https://schema.org", "@type": "Organization", name: "Femora", url: BASE_URL },
-              { "@context": "https://schema.org", "@type": "WebSite", name: "Femora", url: BASE_URL, inLanguage: "ar" },
-            ]),
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": `${BASE_URL}/#organization`,
+                  name: SITE_NAME,
+                  url: BASE_URL,
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": `${BASE_URL}/#website`,
+                  name: SITE_NAME,
+                  url: BASE_URL,
+                  description: DEFAULT_DESCRIPTION,
+                  inLanguage: "ar",
+                  publisher: { "@id": `${BASE_URL}/#organization` },
+                },
+              ],
+            }),
           }}
         />
 

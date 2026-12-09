@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Ai from "../../components/dashboard/Ai";
 import ScrollReavel from "../../components/ui/ScrollReavel";
-import { createPageMetadata } from "../../lib/seo";
+import { BASE_URL, createPageMetadata } from "../../lib/seo";
 import { API_BASE_URL } from "../../lib/api/config";
 
 type WeekData = {
@@ -47,14 +47,6 @@ export async function generateMetadata({
       "نصائح الحمل",
       "Femora",
     ],
-    image: [
-      {
-        url: "/hero.png",
-        width: 600,
-        height: 600,
-        alt: `Femora - الأسبوع ${weekNumber} من الحمل`,
-      },
-    ],
     type: "article",
   });
 }
@@ -83,9 +75,9 @@ export default async function JourneyPage({
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-background pb-32 text-on-background"
+      className="min-h-screen bg-background pb-32 text-on-background lg:pb-16"
     >
-      <div className="mx-auto w-full max-w-3xl px-5 pt-8 md:px-6 md:pt-12">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-7 sm:px-6 sm:pt-9 lg:px-8 lg:pt-12">
 
         {/* SEO Structured Data */}
         <script
@@ -94,22 +86,24 @@ export default async function JourneyPage({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebPage",
+              "@id": `${BASE_URL}/journey/${id}#webpage`,
               name: `الأسبوع ${weekNo} من الحمل`,
               description: `تعرفي على تطورات الجنين في الأسبوع ${weekNo} من الحمل، وأعراض الحمل وأهم النصائح التي تساعدك خلال هذه المرحلة.`,
-              url: `https://mohema.vercel.app/journey/${id}`,
+              url: `${BASE_URL}/journey/${id}`,
               inLanguage: "ar",
+              isPartOf: { "@id": `${BASE_URL}/#website` },
             }),
           }}
         />
 
         {/* عنوان الصفحة */}
-        <div className="mb-8">
+        <div className="mb-8 max-w-3xl">
           <p className="mb-2 text-sm font-medium text-primary">
             رحلتك الجميلة
           </p>
 
           <h1 className="text-3xl font-bold text-on-surface md:text-4xl">
-            الحمل أسبوعًا بأسبوع
+            الأسبوع {weekNo} من الحمل
           </h1>
 
           <p className="mt-3 text-base leading-7 text-on-surface-variant">
@@ -120,15 +114,16 @@ export default async function JourneyPage({
         {/* اختيار الأسبوع */}
         <ScrollReavel>
 
-          <WeekSelector />
+          <WeekSelector  />
         </ScrollReavel>
 
         {/* الأسبوع الحالي */}
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6 mt-4">
         <ScrollReavel>
 
-          <section className="mt-8 overflow-hidden rounded-2xl border border-outline-variant bg-surface-container">
+          <section className="h-full overflow-hidden rounded-2xl border border-outline-variant bg-surface-container">
             <div className="p-6 md:p-8">
-
+ 
               {/* عنوان الأسبوع */}
               <div className="mb-6 flex items-center justify-between">
                 <div>
@@ -168,7 +163,7 @@ export default async function JourneyPage({
         {/* تطور الطفل */}
         <ScrollReavel>
 
-          <section className="mt-6 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
+          <section className="h-full rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
             <div>
 
               <div className="flex items-center gap-3">
@@ -198,7 +193,7 @@ export default async function JourneyPage({
         {/* جسمك هذا الأسبوع */}
         <ScrollReavel>
 
-          <section className="mt-6 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
+          <section className="h-full rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
             <div>
 
               <div className="flex items-center gap-3">
@@ -228,7 +223,7 @@ export default async function JourneyPage({
         {/* الأعراض */}
         <ScrollReavel>
 
-          <section className="mt-6 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
+          <section className="h-full rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
             <div>
 
               <div className="flex items-center gap-3">
@@ -256,7 +251,7 @@ export default async function JourneyPage({
 
         <ScrollReavel>
           <section>
-            {weekData.option1 ? (<section className="mt-6 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
+            {weekData.option1 ? (<section className="rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
               <div>
 
                 <div className="mt-3 text-on-surface-variant">
@@ -269,7 +264,7 @@ export default async function JourneyPage({
 
               </div>
             </section>) : null
-            }        {weekData.option2 ? (<section className="mt-6 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
+            }        {weekData.option2 ? (<section className="mt-5 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
               <div>
 
                 <div className="mt-3 text-on-surface-variant">
@@ -285,6 +280,7 @@ export default async function JourneyPage({
             }
           </section>
         </ScrollReavel>
+        </div>
 
         <Ai week={weekNo} />
 

@@ -18,7 +18,10 @@ export default function PregnancyDateCalculator({
   onSave,
 }: PregnancyDateCalculatorProps) {
   return (
-    <section className="relative flex w-full flex-col gap-3 overflow-hidden rounded-2xl border border-[#633642]/40 bg-[#232128] p-4 sm:p-5 xl:col-span-5 xl:p-6">
+    <section
+      id="pregnancy-date-calculator"
+      className="scroll-mt-24 relative flex w-full flex-col gap-3 overflow-hidden rounded-2xl border border-[#633642]/40 bg-[#232128] p-4 sm:p-5 xl:col-span-5 xl:p-6"
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-[#40242e] text-[#ffb2be] flex items-center justify-center border border-[#ffb2be]/30">

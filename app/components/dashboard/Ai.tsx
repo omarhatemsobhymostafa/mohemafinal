@@ -122,8 +122,9 @@
 
     return (
       <div
+        id="weekly-advice"
         dir="rtl"
-        className="my-3 rounded-3xl border border-[#302a2d] bg-gradient-to-b from-[#211f26] to-[#1a191d] p-4"
+        className="scroll-mt-24 my-3 rounded-3xl border border-[#302a2d] bg-gradient-to-b from-[#211f26] to-[#1a191d] p-4"
       >
         <div className="mb-4 flex items-center gap-3 ">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-xl text-on-primary">
