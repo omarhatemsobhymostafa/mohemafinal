@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChildStageSelector from "../../components/child-journey/ChildStageSelector";
-import { childDevelopmentStages } from "../../lib/data/child-development";
+import {
+  childDevelopmentStages,
+  getChildDevelopmentStageLabel,
+} from "../../lib/data/child-development";
 import { createPageMetadata } from "../../lib/seo";
 
 type ChildJourneyPageProps = {
@@ -26,11 +29,12 @@ function getStage(stageNumber: string) {
 export async function generateMetadata({ params }: ChildJourneyPageProps) {
   const { month: stageNumber } = await params;
   const stage = getStage(stageNumber);
+  const stageLabel = getChildDevelopmentStageLabel(stage);
   return createPageMetadata({
-    title: `المرحلة ${stage.id} · ${stage.stageName}`,
+    title: `رحلة طفلك · ${stageLabel}`,
     description: stage.intro ?? stage.levelTitle,
     path: `/child-journey/${stage.id}`,
-    keywords: [stage.stageName, stage.ageLabel, "نمو الطفل"],
+    keywords: [stage.monthWeek, stage.year, "نمو الطفل"],
     type: "article",
   });
 }
@@ -40,8 +44,13 @@ export default async function ChildJourneyStagePage({
 }: ChildJourneyPageProps) {
   const { month: stageNumber } = await params;
   const stage = getStage(stageNumber);
-  const previousStage = stage.id - 1;
-  const nextStage = stage.id + 1;
+  const stageLabel = getChildDevelopmentStageLabel(stage);
+  const previousStage = childDevelopmentStages.find(
+    (item) => item.id === stage.id - 1,
+  );
+  const nextStage = childDevelopmentStages.find(
+    (item) => item.id === stage.id + 1,
+  );
   const developmentAreas = [
     { title: "التطور الجسدي", icon: "accessibility_new", content: stage.physicalUpgrade },
     { title: "التطور الحسي", icon: "visibility", content: stage.sensoryUpgrade },
@@ -60,14 +69,13 @@ export default async function ChildJourneyStagePage({
       <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 px-3 pt-6 sm:gap-5 sm:px-5 sm:pt-8 md:px-6 md:pt-12">
         <header>
           <p className="mb-2 text-sm font-medium text-primary">
-            رحلة طفلك · المرحلة {stage.id}
+            رحلة طفلك
           </p>
           <h1 className="text-2xl font-bold text-on-surface sm:text-3xl md:text-4xl">
-            المرحلة {stage.id}
+            {stageLabel}
           </h1>
           <p className="mt-3 leading-6 text-on-surface-variant sm:leading-7">
-            {stage.stageName} · {stage.ageLabel}. يختلف الأطفال في توقيت اكتساب المهارات.
-            هذه المعلومات ليست تشخيصًا أو بديلًا عن استشارة طبيب الأطفال.
+            يختلف الأطفال في توقيت اكتساب المهارات. هذه المعلومات ليست تشخيصًا أو بديلًا عن استشارة طبيب الأطفال.
           </p>
         </header>
 
@@ -79,11 +87,7 @@ export default async function ChildJourneyStagePage({
               <span className="material-symbols-outlined text-2xl">child_care</span>
             </div>
             <div>
-              <p className="text-sm text-primary">
-                المرحلة {stage.id} · {stage.stageName} · {stage.year}
-              </p>
-              <h2 className="text-xl font-bold text-on-surface">{stage.stageName}</h2>
-              <p className="text-xs text-on-surface-variant">{stage.ageLabel}</p>
+              <h2 className="text-xl font-bold text-on-surface">نمو الطفل ورعايته</h2>
             </div>
           </div>
 
@@ -158,12 +162,12 @@ export default async function ChildJourneyStagePage({
         </section>
 
         <nav aria-label="التنقل بين مراحل النمو" className="grid grid-cols-2 gap-3">
-          {previousStage >= 1 ? (
+          {previousStage ? (
             <Link
               className="flex min-h-12 items-center justify-center rounded-xl border border-outline-variant bg-surface-container px-4 py-3 text-sm font-semibold text-on-surface"
-              href={`/child-journey/${previousStage}`}
+              href={`/child-journey/${previousStage.id}`}
             >
-              المرحلة السابقة
+              السابق: {getChildDevelopmentStageLabel(previousStage)}
             </Link>
           ) : (
             <Link
@@ -173,12 +177,12 @@ export default async function ChildJourneyStagePage({
               جميع المراحل
             </Link>
           )}
-          {nextStage <= childDevelopmentStages.length ? (
+          {nextStage ? (
             <Link
               className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-on-primary"
-              href={`/child-journey/${nextStage}`}
+              href={`/child-journey/${nextStage.id}`}
             >
-              المرحلة التالية
+              التالي: {getChildDevelopmentStageLabel(nextStage)}
             </Link>
           ) : (
             <Link

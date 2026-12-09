@@ -7,14 +7,18 @@ import { useAuth } from "../auth/AuthProvider";
 
 const BottomNav = () => {
   const pathname = usePathname();
-  const { user, signOut } = useAuth();
+  const { user, status, signOut } = useAuth();
+  const dashboardPath =
+    status === "unauthenticated" || status === "error"
+      ? "/sign-in"
+      : "/dashboard";
 
   const navItems = [
     {
-      href: user ? "/dashboard" : "/",
+      href: dashboardPath,
       icon: "dashboard",
-      label: user ? "لوحتي" : "الرئيسية",
-      active: user ? pathname.startsWith("/dashboard") : pathname === "/",
+      label: user ? "لوحتي" : "لوحة التحكم",
+      active: pathname.startsWith("/dashboard"),
     },
     {
       href: "/journey/week_4",

@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { childDevelopmentStages } from "../../lib/data/child-development";
+import {
+  childDevelopmentStages,
+  getChildDevelopmentStageLabel,
+} from "../../lib/data/child-development";
 
 type ChildStageSelectorProps = {
   currentStage?: number;
@@ -10,12 +13,12 @@ export default function ChildStageSelector({
 }: ChildStageSelectorProps) {
   return (
     <section
-      aria-label="اختيار مرحلة نمو الطفل"
+      aria-label="اختيار عمر الطفل"
       className="min-w-0 max-w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-3 sm:p-4"
     >
       <div className="mb-4 flex items-center gap-2">
         <span className="material-symbols-outlined text-primary">timeline</span>
-        <h2 className="font-semibold text-on-surface">اختاري مرحلة النمو</h2>
+        <h2 className="font-semibold text-on-surface">اختاري عمر الطفل</h2>
       </div>
       <div className="-mx-1 flex min-w-0 max-w-full snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 hide-scrollbar">
         {childDevelopmentStages.map((stage) => (
@@ -29,8 +32,9 @@ export default function ChildStageSelector({
             href={`/child-journey/${stage.id}`}
             key={stage.id}
           >
-            <span className="text-sm font-semibold">المرحلة {stage.id}</span>
-            <span className="text-xs">{stage.stageName} · {stage.ageLabel}</span>
+            <span className="text-sm font-semibold">
+              {getChildDevelopmentStageLabel(stage)}
+            </span>
           </Link>
         ))}
       </div>

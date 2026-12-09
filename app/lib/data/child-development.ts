@@ -3,6 +3,15 @@ import type { ChildDevelopmentStage } from "../api/types";
 
 export const childDevelopmentStages: ChildDevelopmentStage[] = stages;
 
+export function getChildDevelopmentStageLabel(stage: ChildDevelopmentStage) {
+  const yearLabel =
+    stage.year !== "سنة 0" && !stage.monthWeek.startsWith("السنة ")
+      ? stage.year
+      : "";
+
+  return [stage.monthWeek, yearLabel].filter(Boolean).join(" · ");
+}
+
 export function getChildDevelopmentStageForAge(
   birthDate: string,
   referenceDate = new Date(),

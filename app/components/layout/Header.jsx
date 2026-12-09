@@ -7,10 +7,15 @@ import { usePathname } from "next/navigation";
 
 const Header = () => {
   const pathname = usePathname();
-  const { user, signOut } = useAuth();
+  const { user, status, signOut } = useAuth();
+  const dashboardPath =
+    status === "unauthenticated" || status === "error"
+      ? "/sign-in"
+      : "/dashboard";
 
   const navLinks = [
     { name: user ? "لوحة الحمل" : "الرئيسية", path: user ? "/dashboard" : "/" },
+    ...(!user ? [{ name: "لوحة التحكم", path: dashboardPath }] : []),
     { name: "أسبوع بأسبوع", path: "/journey/week_4" },
     { name: "نمو الطفل", path: "/child-journey" },
     { name: "قرة عيني", path: "/product" },

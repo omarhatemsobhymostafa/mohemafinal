@@ -4,7 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ApiError } from "../../lib/api/client";
 import { createChild, getMyChildren } from "../../lib/api/children";
-import { getChildDevelopmentStageForAge } from "../../lib/data/child-development";
+import {
+  getChildDevelopmentStageForAge,
+  getChildDevelopmentStageLabel,
+} from "../../lib/data/child-development";
 import type { TrackedChild } from "../../lib/api/types";
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -155,19 +158,17 @@ export default function ChildrenManager() {
             <div className="grid gap-3 sm:grid-cols-2">
               {children.map((child) => {
                 const stage = getChildDevelopmentStageForAge(child.birthDate);
+                const stageLabel = getChildDevelopmentStageLabel(stage);
 
                 return (
                   <article
                     className="grid content-start justify-items-center gap-3 rounded-xl border border-[#302a2d] bg-[#18171c] p-4 text-center"
                     key={child._id}
                   >
-                    <div className="grid justify-items-center gap-2 text-center">
-                      <span
-                        aria-hidden="true"
-                        className="material-symbols-outlined flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#ffb2be]/30 bg-[#40242e] text-[#ffb2be]"
-                      >
-                        child_care
-                      </span>
+                    <div className="grid justify-items-center align-middle gap-2 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#ffb2be]/30 bg-[#211f24] text-3xl text-[#ffb2be]">
+                      <span className="material-symbols-outlined">child_care</span>
+                    </div>
                       <div className="grid justify-items-center gap-1">
                         <h3 className="font-bold text-[#f5eef0]">{child.name}</h3>
                         <p className="text-xs text-[#bdb5ba]">
@@ -177,15 +178,12 @@ export default function ChildrenManager() {
                     </div>
 
                     <div className="grid w-full justify-items-center gap-1 border-t border-[#302a2d] pt-3 text-center">
-                      <span className="text-[11px] text-[#d6c59d]">
-                        المرحلة {stage.id} · {stage.stageName} · {stage.ageLabel}
-                      </span>
                       <h4 className="text-sm font-bold text-[#ffb2be]">
-                        {stage.stageName}
+                        {stageLabel}
                       </h4>
-                      {(child.growthData?.intro || child.growthData?.growth || stage.intro) && (
+                      {stage.intro && (
                         <p className="text-xs leading-6 text-[#bdb5ba]">
-                          {child.growthData?.intro || child.growthData?.growth || stage.intro}
+                          {stage.intro}
                         </p>
                       )}
                     </div>
@@ -196,7 +194,7 @@ export default function ChildrenManager() {
                         href={`/child-journey/${stage.id}`}
                       >
                         <span className="material-symbols-outlined text-base">explore</span>
-                        بيانات المرحلة {stage.id}
+                        متابعة النمو
                       </Link>
                     )}
                   </article>
