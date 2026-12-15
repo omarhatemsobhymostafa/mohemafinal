@@ -10,6 +10,8 @@ export async function apiRequest<T>(
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
 
+  // JSON requests share this small default. Each endpoint still controls its
+  // own method and body through the normal RequestInit options.
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }

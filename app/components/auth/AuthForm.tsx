@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthProvider";
 import GoogleSignInButton from "./GoogleSignInButton";
+import PageSkeleton from "../ui/PageSkeleton";
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
@@ -75,6 +76,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
   }
 
   const isBusy = isSubmitting || status === "loading";
+
+  if (status === "loading") return <PageSkeleton />;
+
   const googleSignInOption = (
     <div className="mt-5 space-y-4">
       <div className="flex items-center gap-3 text-xs text-[#8e878c]">

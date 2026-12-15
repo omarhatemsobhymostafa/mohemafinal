@@ -5,32 +5,30 @@ import Ai from "../../components/dashboard/Ai";
 import ScrollReavel from "../../components/ui/ScrollReavel";
 import { BASE_URL, createPageMetadata } from "../../lib/seo";
 import { API_BASE_URL } from "../../lib/api/config";
+import type { PregnancyWeek } from "../../lib/api/types";
 
-type WeekData = {
-  weekNumber: string;
-  babySize: string;
-  WhappenInBody: string;
-  sympotyms: string;
-  babyLooks: string;
-  option1?: string;
-  option2?: string;
-};
+type WeekData = Omit<PregnancyWeek, "weekNumber">;
 type Props = {
   params: Promise<{
     id: string;
   }>;
 };
 
+function getWeekNumberFromId(id: string) {
+  const match = /^week_(\d{1,2})$/.exec(id);
+  if (!match) return null;
+
+  const weekNumber = Number(match[1]);
+  return weekNumber >= 1 && weekNumber <= 41 ? weekNumber : null;
+}
+
 export async function generateMetadata({
   params,
 }: Props) {
   const { id } = await params;
 
-  const weekNumber = id.replace("week_", "");
-  if (!/^week_(?:[1-9]|[1-3][0-9]|40)$/.test(id)) {
-    notFound();
-  }
-
+  const weekNumber = getWeekNumberFromId(id);
+  if (weekNumber === null) notFound();
   const title = `الأسبوع ${weekNumber} من الحمل`;
 
   const description = `تعرفي على تطورات الجنين في الأسبوع ${weekNumber} من الحمل، وأعراض الحمل وأهم النصائح التي تساعدك خلال هذه المرحلة.`;
@@ -55,22 +53,57 @@ export default async function JourneyPage({
   params,
 }: Props) {
   const { id } = await params;
+  const weekNo = getWeekNumberFromId(id);
+  if (weekNo === null) notFound();
 
-
-
-  const response = await fetch(`${API_BASE_URL}/api/v1/weeks/${id}`, {
+  const response = await fetch(`${API_BASE_URL}/api/v1/weeks/${weekNo}`, {
     cache: "no-store",
   });
-  if (response.status === 404) notFound();
-  if (!response.ok) {
+  if (!response.ok && response.status !== 404) {
     throw new Error(`تعذر تحميل بيانات الأسبوع (${response.status})`);
   }
-  const weekData = (await response.json()) as WeekData | null;
-  if (!weekData) notFound();
+  const weekData = response.ok
+    ? ((await response.json()) as WeekData | null)
+    : null;
 
-  const weekNo = Number(
-    weekData.weekNumber.replace("week_", "")
-  );
+  if (!weekData) {
+    return (
+      <main
+        dir="rtl"
+        className="min-h-screen bg-background pb-32 text-on-background lg:pb-16"
+      >
+        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:gap-8 lg:px-8 lg:py-12">
+          <header className="max-w-3xl">
+            <p className="mb-2 text-sm font-medium text-primary">
+              رحلتك الجميلة
+            </p>
+            <h1 className="text-3xl font-bold text-on-surface md:text-4xl">
+              الأسبوع {weekNo} من الحمل
+            </h1>
+          </header>
+
+          <section
+            className="grid gap-3 rounded-2xl border border-outline-variant bg-surface-container p-6"
+            role="status"
+          >
+            <h2 className="text-lg font-bold text-on-surface">
+              محتوى هذا الأسبوع غير متاح حاليًا
+            </h2>
+            <p className="leading-7 text-on-surface-variant">
+              لم يرسل الخادم بيانات للأسبوع {weekNo}. يمكنكِ اختيار أسبوع آخر
+              أو المحاولة لاحقًا.
+            </p>
+            <Link
+              href="/journey"
+              className="w-fit font-semibold text-primary underline underline-offset-4"
+            >
+              العودة إلى أسابيع الحمل
+            </Link>
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main

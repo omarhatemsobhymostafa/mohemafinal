@@ -9,6 +9,7 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import PregnancyDateCalculator from "../components/dashboard/PregnancyDateCalculator";
 import PregnancyProgressCard from "../components/dashboard/PregnancyProgressCard";
 import { getPregnancyStats } from "../components/dashboard/pregnancy-stats";
+import PageSkeleton from "../components/ui/PageSkeleton";
 import { ApiError } from "../lib/api/client";
 import {
   getCurrentPregnancy,
@@ -28,6 +29,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
+      // Protected data is not loaded until the auth provider confirms a user.
       router.replace("/sign-in");
       return;
     }
@@ -78,6 +80,8 @@ export default function HomePage() {
   async function savePregnancyDate() {
     if (!user || !lastPeriod) return;
 
+    // The pregnancy record already exists if the dashboard received it; the
+    // API uses that fact to choose the create or update behavior.
     setIsSaving(true);
     setSaveMessage("");
 
@@ -98,16 +102,16 @@ export default function HomePage() {
     }
   }
 
-  if (status === "loading" || status === "error") {
+  if (status === "loading") return <PageSkeleton />;
+
+  if (status === "error") {
     return (
       <main
         dir="rtl"
         className="min-h-screen bg-[#121214] text-[#f5eef0] flex items-center justify-center"
       >
-        {status === "loading"
-          ? "جارٍ التحقق من تسجيل الدخول..."
-          : authError ??
-            "تعذر الاتصال بالخادم للتحقق من الحساب. أعيدي تحميل الصفحة."}
+        {authError ??
+          "تعذر الاتصال بالخادم للتحقق من الحساب. أعيدي تحميل الصفحة."}
       </main>
     );
   }
@@ -137,14 +141,7 @@ export default function HomePage() {
   }
 
   if (isLoadingPregnancy) {
-    return (
-      <main
-        dir="rtl"
-        className="min-h-screen bg-[#121214] text-[#f5eef0] flex items-center justify-center"
-      >
-        جارٍ تحميل بيانات الحمل...
-      </main>
-    );
+    return <PageSkeleton />;
   }
 
   return (

@@ -6,7 +6,11 @@ import { getWeeks } from "../../lib/api/weeks";
 import type { PregnancyWeek } from "../../lib/api/types";
 import TrimesterLinks from "./TrimesterLinks";
 import WeekMonthList from "./WeekMonthList";
-import { getUniqueWeeks } from "./week-selector-data";
+import {
+  getUniqueWeeks,
+  getWeekNumber,
+  TRIMESTER_LINKS,
+} from "./week-selector-data";
 
 export default function WeekSelector() {
   const pathname = usePathname();
@@ -14,6 +18,23 @@ export default function WeekSelector() {
   const weekListRef = useRef<HTMLDivElement | null>(null);
   const [weeksData, setWeeksData] = useState<PregnancyWeek[]>([]);
   const [loadError, setLoadError] = useState("");
+  const routeWeek = pathname.split("/").pop() ?? "";
+  const currentWeek = routeWeek.startsWith("week_")
+    ? getWeekNumber(routeWeek)
+    : undefined;
+  const activeTrimester =
+    TRIMESTER_LINKS.find(
+      (trimester) =>
+        currentWeek !== undefined &&
+        currentWeek >= trimester.from &&
+        currentWeek <= trimester.to,
+    ) ?? TRIMESTER_LINKS[0];
+  const trimesterWeeks = weeksData.filter((week) => {
+    const weekNumber = getWeekNumber(week.weekNumber);
+    return (
+      weekNumber >= activeTrimester.from && weekNumber <= activeTrimester.to
+    );
+  });
 
   function scrollWeekList(direction: -1 | 1) {
     const list = weekListRef.current;
@@ -50,7 +71,8 @@ export default function WeekSelector() {
     const currentWeek = pathname.split("/").pop();
 
     if (currentWeek?.startsWith("week_")) {
-      // Remember the selected week so other parts of the journey can restore it.
+      // Remember the selected week so returning to the journey can preserve
+      // the user's place, even when navigation starts outside the selector.
       localStorage.setItem("selectedWeek", currentWeek);
     }
   }, [pathname]);
@@ -68,7 +90,7 @@ export default function WeekSelector() {
       aria-label="اختيار الأسبوع"
       className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 overflow-hidden "
     >
-      <TrimesterLinks />
+      <TrimesterLinks currentWeek={currentWeek} />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -104,11 +126,17 @@ export default function WeekSelector() {
       </div>
 
       <WeekMonthList
-        weeks={weeksData}
+        weeks={trimesterWeeks}
         pathname={pathname}
         activeWeekRef={activeWeekRef}
         scrollContainerRef={weekListRef}
       />
+
+      {weeksData.length > 0 && trimesterWeeks.length === 0 && (
+        <p className="mt-2 text-sm text-on-surface-variant" role="status">
+          لا توجد أسابيع متاحة لهذا الثلث حاليًا.
+        </p>
+      )}
 
       {loadError && (
         <p className="mt-3 text-sm text-red-400" role="status">

@@ -5,7 +5,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -48,6 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     async function checkSession() {
+      // Restore the session once when the app starts. The token is the only
+      // browser value needed here; the user details come from the backend.
       const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
 
       if (!token) {
@@ -68,6 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (requestError: unknown) {
         if (cancelled) return;
 
+        // A 401 means that the saved token is no longer valid. Removing it
+        // prevents the app from treating an expired session as authenticated.
         if (
           requestError instanceof ApiError &&
           requestError.status === 401
@@ -132,10 +135,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("unauthenticated");
   }, []);
 
-  const value = useMemo(
-    () => ({ user, status, error, signIn, signInWithGoogle, signUp, signOut }),
-    [user, status, error, signIn, signInWithGoogle, signUp, signOut],
-  );
+  const value = {
+    user,
+    status,
+    error,
+    signIn,
+    signInWithGoogle,
+    signUp,
+    signOut,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -26,6 +26,67 @@ function formatBirthDate(value: string) {
   }).format(new Date(value));
 }
 
+function ChildCard({
+  child,
+  stages,
+}: {
+  child: TrackedChild;
+  stages: GrowthStage[];
+}) {
+  const stage = getGrowthStageForAge(child.birthDate, stages);
+
+  return (
+    <article className="grid content-start gap-4 rounded-2xl border border-[#302a2d] bg-[#232128] p-5">
+      <header className="flex items-start gap-3">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#ffb2be]/30 bg-[#211f24] text-[#ffb2be]">
+          <span className="material-symbols-outlined">child_care</span>
+        </div>
+        <div className="grid gap-1">
+          <h3 className="font-bold text-[#f5eef0]">{child.name}</h3>
+          <p className="text-sm text-[#bdb5ba]">
+            تاريخ الميلاد: {formatBirthDate(child.birthDate)}
+          </p>
+        </div>
+      </header>
+
+      <div className="grid gap-2 border-t border-[#302a2d] pt-4">
+        {stage ? (
+          <>
+            <h4 className="font-semibold text-[#ffb2be]">
+              {getGrowthStageLabel(stage)}
+            </h4>
+            {stage.intro ? (
+              <p className="whitespace-pre-line text-sm leading-6 text-[#d2c2ca]">
+                {stage.intro}
+              </p>
+            ) : (
+              <p className="text-sm text-[#bdb5ba]">
+                لا توجد مقدمة مسجلة لهذه المرحلة.
+              </p>
+            )}
+            <Link
+              className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#6e2b3e] px-4 py-2 text-sm font-bold text-[#fff5f6] transition hover:bg-[#80344a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb2be]"
+              href={`/child-journey/${stage.id}`}
+            >
+              معلومات أكثر عن المرحلة
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-lg"
+              >
+                arrow_back
+              </span>
+            </Link>
+          </>
+        ) : (
+          <p className="text-sm text-[#bdb5ba]">
+            لا توجد مرحلة نمو مطابقة لعمر الطفل في بيانات الخادم.
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export default function ChildrenDashboard() {
   const [children, setChildren] = useState<TrackedChild[]>([]);
   const [stages, setStages] = useState<GrowthStage[]>([]);
@@ -43,6 +104,8 @@ export default function ChildrenDashboard() {
   useEffect(() => {
     let cancelled = false;
 
+    // Load the family and growth data together because the child cards match
+    // each child's birth date against the available growth stages.
     getMyChildren()
       .then((result) => {
         if (!cancelled) setChildren(result);
@@ -202,60 +265,8 @@ export default function ChildrenDashboard() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {children.map((child) => {
-            const stage = getGrowthStageForAge(child.birthDate, stages);
-
             return (
-              <article
-                className="grid content-start gap-4 rounded-2xl border border-[#302a2d] bg-[#232128] p-5"
-                key={child._id}
-              >
-                <header className="flex items-start gap-3">
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#ffb2be]/30 bg-[#211f24] text-[#ffb2be]">
-                    <span className="material-symbols-outlined">child_care</span>
-                  </div>
-                  <div className="grid gap-1">
-                    <h3 className="font-bold text-[#f5eef0]">{child.name}</h3>
-                    <p className="text-sm text-[#bdb5ba]">
-                      تاريخ الميلاد: {formatBirthDate(child.birthDate)}
-                    </p>
-                  </div>
-                </header>
-
-                <div className="grid gap-2 border-t border-[#302a2d] pt-4">
-                  {stage ? (
-                    <>
-                      <h4 className="font-semibold text-[#ffb2be]">
-                        {getGrowthStageLabel(stage)}
-                      </h4>
-                      {stage.intro ? (
-                        <p className="whitespace-pre-line text-sm leading-6 text-[#d2c2ca]">
-                          {stage.intro}
-                        </p>
-                      ) : (
-                        <p className="text-sm text-[#bdb5ba]">
-                          لا توجد مقدمة مسجلة لهذه المرحلة.
-                        </p>
-                      )}
-                      <Link
-                        className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#6e2b3e] px-4 py-2 text-sm font-bold text-[#fff5f6] transition hover:bg-[#80344a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb2be]"
-                        href={`/child-journey/${stage.id}`}
-                      >
-                        معلومات أكثر عن المرحلة
-                        <span
-                          aria-hidden="true"
-                          className="material-symbols-outlined text-lg"
-                        >
-                          arrow_back
-                        </span>
-                      </Link>
-                    </>
-                  ) : (
-                    <p className="text-sm text-[#bdb5ba]">
-                      لا توجد مرحلة نمو مطابقة لعمر الطفل في بيانات الخادم.
-                    </p>
-                  )}
-                </div>
-              </article>
+              <ChildCard key={child._id} child={child} stages={stages} />
             );
           })}
         </div>

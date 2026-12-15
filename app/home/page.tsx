@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "../components/auth/AuthProvider";
+import PageSkeleton from "../components/ui/PageSkeleton";
 
 export default function HomePage() {
   const router = useRouter();
@@ -11,24 +12,23 @@ export default function HomePage() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
+      // Do not render protected feature cards before session restoration.
       router.replace("/sign-in");
     }
   }, [router, status]);
 
-  if (status === "loading" || status === "error" || !user) {
+  if (status === "error") {
     return (
       <main
         dir="rtl"
         className="flex min-h-screen items-center justify-center bg-[#121214] px-6 text-center text-[#f5eef0]"
       >
-        {status === "loading"
-          ? "جارٍ التحقق من تسجيل الدخول..."
-          : status === "error"
-            ? authError ?? "تعذر التحقق من الحساب. أعيدي تحميل الصفحة."
-            : "جارٍ توجيهك إلى تسجيل الدخول..."}
+        {authError ?? "تعذر التحقق من الحساب. أعيدي تحميل الصفحة."}
       </main>
     );
   }
+
+  if (status === "loading" || !user) return <PageSkeleton />;
 
   const firstName = user.name.trim().split(/\s+/)[0] || user.name;
   const features = [

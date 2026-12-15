@@ -93,10 +93,16 @@ export default function PregnancyProgressCard({
       <Ai week={pregnancyStats?.week} />
 
       <Link
-        href={`/journey/week_${pregnancyStats?.week}`}
+        href={
+          pregnancyStats
+            ? `/journey/week_${pregnancyStats.week}`
+            : "#pregnancy-date-calculator"
+        }
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#ffb2be]/30 bg-[#8c354e] py-3 text-[13px] font-bold text-[#fff5f6] transition-colors hover:bg-[#a44760]"
       >
-        <span>متابعة تفاصيل الحمل</span>
+        <span>
+          {pregnancyStats ? "متابعة تفاصيل الحمل" : "ابدئي رحلة الحمل"}
+        </span>
         <span className="material-symbols-outlined text-[16px]">
           arrow_back
         </span>

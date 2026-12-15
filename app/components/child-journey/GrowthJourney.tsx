@@ -160,30 +160,7 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
               </div>
             ) : (
               <>
-                {childStages.length > 0 && (
-                  <section
-                    aria-labelledby="growth-children-title"
-                    className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"
-                  >
-                    <h2
-                      id="growth-children-title"
-                      className="mb-4 text-lg font-bold text-on-surface"
-                    >
-                      مراحل هذا العمر
-                    </h2>
-                    <div className="flex flex-wrap gap-2">
-                      {childStages.map((childStage) => (
-                        <Link
-                          className="rounded-full bg-surface-container px-4 py-2 text-sm font-medium text-on-surface transition hover:bg-primary hover:text-on-primary"
-                          href={`/child-journey/${childStage.id}`}
-                          key={childStage.id}
-                        >
-                          {getGrowthStageLabel(childStage)}
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-                )}
+                
 
                 <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
                   <ScrollReavel>

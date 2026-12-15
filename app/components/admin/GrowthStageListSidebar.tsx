@@ -47,9 +47,20 @@ export default function GrowthStageListSidebar({
 
       <div className="hide-scrollbar flex max-h-[190px] min-w-0 flex-row gap-2 overflow-x-auto overflow-y-hidden pb-1 lg:max-h-[540px] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
         {isLoading ? (
-          <p className="px-2 py-5 text-sm text-[#8e878c]">
-            جارٍ تحميل مراحل النمو...
-          </p>
+          <div
+            aria-label="جارٍ تحميل مراحل النمو"
+            aria-busy="true"
+            className="grid w-full gap-2 px-1 py-2"
+            role="status"
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <div
+                key={item}
+                aria-hidden="true"
+                className="skeleton h-11 w-full rounded-xl"
+              />
+            ))}
+          </div>
         ) : filteredStages.length === 0 ? (
           <p className="px-2 py-5 text-sm text-[#8e878c]">لا توجد نتائج</p>
         ) : (

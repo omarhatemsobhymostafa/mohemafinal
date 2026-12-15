@@ -10,6 +10,7 @@ import WeekContentEditor, {
 } from "../components/admin/WeekContentEditor";
 import WeekListSidebar from "../components/admin/WeekListSidebar";
 import { useAuth } from "../components/auth/AuthProvider";
+import PageSkeleton from "../components/ui/PageSkeleton";
 import { getGrowthStages, updateGrowthStage } from "../lib/api/growth";
 import { getWeeks, updateWeek } from "../lib/api/weeks";
 import type { GrowthStage, PregnancyWeek } from "../lib/api/types";
@@ -64,6 +65,8 @@ export default function PanelPage() {
 
     if (status !== "authenticated" || !isAdmin) return;
 
+    // Pregnancy weeks and child-growth stages are independent resources, so
+    // they are loaded separately and keep separate loading/error states.
     getWeeks()
       .then((weekData) => {
         setWeeks(weekData);
@@ -131,15 +134,15 @@ export default function PanelPage() {
     );
   }, [growthSearch, growthStages]);
 
-  if (status === "loading" || status === "error") {
+  if (status === "loading") return <PageSkeleton />;
+
+  if (status === "error") {
     return (
       <main
         dir="rtl"
         className="min-h-screen bg-[#121214] text-[#f5eef0] flex items-center justify-center"
       >
-        {status === "loading"
-          ? "جارٍ التحقق من تسجيل الدخول..."
-          : authError ?? "تعذر التحقق من الحساب."}
+        {authError ?? "تعذر التحقق من الحساب."}
       </main>
     );
   }
@@ -359,7 +362,7 @@ export default function PanelPage() {
                     role={growthMessage?.type === "error" ? "alert" : "status"}
                   >
                     {isLoadingGrowth
-                      ? "جارٍ تحميل مراحل النمو..."
+                      ? <div aria-hidden="true" className="skeleton h-5 w-2/3" />
                       : growthMessage?.text || "لا توجد مراحل نمو متاحة للتعديل."}
                   </div>
                 )}
