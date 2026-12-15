@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import GrowthStageSelector from "./GrowthStageSelector";
 import { ApiError } from "../../lib/api/client";
-import {
-  getGrowthStages,
-  getGrowthStagesByTimeGroup,
-} from "../../lib/api/growth";
+import { getGrowthStages } from "../../lib/api/growth";
 import type { GrowthStage } from "../../lib/api/types";
 import { getGrowthStageLabel } from "../../lib/data/growth-stage";
 import ScrollReavel from "../ui/ScrollReavel";
@@ -33,18 +30,9 @@ function getContentAreas(stage: GrowthStage) {
 
 export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
   const [stages, setStages] = useState<GrowthStage[]>([]);
-  const [childStages, setChildStages] = useState<GrowthStage[]>([]);
-  const [childrenForStageId, setChildrenForStageId] = useState<number | null>(
-    null,
-  );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [childrenError, setChildrenError] = useState("");
-  const [childrenErrorForStageId, setChildrenErrorForStageId] = useState<
-    number | null
-  >(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [childrenAttempt, setChildrenAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,39 +66,12 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
       ? -1
       : stages.findIndex((stage) => stage.id === stageId);
   const stage = currentIndex >= 0 ? stages[currentIndex] : null;
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (isLoading || !stage) {
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    getGrowthStagesByTimeGroup(stage.timeGroup)
-      .then((result) => {
-        if (!cancelled) {
-          setChildStages(result.filter((childStage) => childStage.id !== stage.id));
-          setChildrenForStageId(stage.id);
-          setChildrenError("");
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setChildrenError(
-            error instanceof Error
-              ? error.message
-              : "تعذر تحميل المراحل المرتبطة.",
-          );
-          setChildrenErrorForStageId(stage.id);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [childrenAttempt, isLoading, stage]);
+  const childStages = stage
+    ? stages.filter(
+        (childStage) =>
+          childStage.timeGroup === stage.timeGroup && childStage.id !== stage.id,
+      )
+    : [];
 
   const previousStage = currentIndex > 0 ? stages[currentIndex - 1] : null;
   const nextStage =
@@ -168,7 +129,6 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
               onClick={() => {
                 setIsLoading(true);
                 setLoadError("");
-                setChildrenError("");
                 setLoadAttempt((attempt) => attempt + 1);
               }}
               type="button"
@@ -183,22 +143,6 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
         ) : (
           <>
             <GrowthStageSelector stages={stages} currentStageId={stageId} />
-
-            {stage && childrenErrorForStageId === stage.id && childrenError && (
-              <div className="grid gap-3" role="alert">
-                <p className="text-sm text-error">{childrenError}</p>
-                <button
-                  className="min-h-11 w-fit rounded-xl border border-outline-variant px-4 text-sm font-semibold text-on-surface"
-                  onClick={() => {
-                    setChildrenError("");
-                    setChildrenAttempt((attempt) => attempt + 1);
-                  }}
-                  type="button"
-                >
-                  إعادة المحاولة
-                </button>
-              </div>
-            )}
 
             {stageId === undefined ? (
               <p className="text-on-surface-variant">
@@ -216,7 +160,7 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
               </div>
             ) : (
               <>
-                {childrenForStageId === stage.id && childStages.length > 0 && (
+                {childStages.length > 0 && (
                   <section
                     aria-labelledby="growth-children-title"
                     className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"

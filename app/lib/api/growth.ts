@@ -87,16 +87,6 @@ export async function getGrowthStages(): Promise<GrowthStage[]> {
   return normalizeGrowthStages(payload);
 }
 
-export async function getGrowthStagesByTimeGroup(
-  timeGroup: string,
-): Promise<GrowthStage[]> {
-  const payload = await apiRequest<unknown>(
-    `/api/v1/growth/timeGroup/${encodeURIComponent(timeGroup)}`,
-    { cache: "no-store" },
-  );
-  return normalizeGrowthStages(payload);
-}
-
 function normalizeGrowthStages(payload: unknown): GrowthStage[] {
   if (!Array.isArray(payload)) {
     throw new Error("استجابة مراحل نمو الطفل من الخادم غير صالحة.");
