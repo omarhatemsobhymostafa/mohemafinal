@@ -81,10 +81,7 @@ export function getGrowthStageLabel(stage: GrowthStage) {
     const monthNumber = getStagePeriodNumber(stage);
     const monthLabel =
       monthNumber !== undefined ? `الشهر ${monthNumber}` : monthWeek;
-    const yearNumber = getYearNumber(stage.year);
-    return yearNumber !== undefined && yearNumber > 1
-      ? `عام ${yearNumber} · ${monthLabel}`
-      : monthLabel;
+    return monthLabel;
   }
 
   if (isTimeUnit(unit, ["سنة", "سنوات", "عام", "أعوام", "year"])) {
