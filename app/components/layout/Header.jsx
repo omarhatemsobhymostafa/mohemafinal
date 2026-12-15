@@ -17,7 +17,7 @@ const Header = () => {
     { name: "الرئيسية", path: user ? "/home" : "/" },
     ...(!user ? [{ name: "لوحة التحكم", path: dashboardPath }] : []),
     ...(user ? [{ name: "لوحة الحمل", path: "/dashboard" }] : []),
-    { name: "أسبوع بأسبوع", path: "/journey/week_4" },
+    { name: "أسبوع بأسبوع", path: "/journey" },
     { name: "نمو الطفل", path: "/child-journey" },
     ...(user?.role === "admin" ? [{ name: "لوحة الإدارة", path: "/panel" }] : []),
   ];
@@ -41,6 +41,8 @@ const Header = () => {
           {navLinks.map((link) => {
             const isActive =
               pathname === link.path ||
+              (link.path === "/journey" &&
+                pathname.startsWith("/journey/")) ||
               (link.path === "/panel" && pathname.startsWith("/panel/")) ||
               (link.path === "/child-journey" &&
                 pathname.startsWith("/child-journey/"));

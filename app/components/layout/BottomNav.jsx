@@ -31,7 +31,7 @@ const BottomNav = () => {
         }]
       : []),
     {
-      href: "/journey/week_4",
+      href: "/journey",
       icon: "calendar_month",
       label: "أسبوع",
       active: pathname.startsWith("/journey"),

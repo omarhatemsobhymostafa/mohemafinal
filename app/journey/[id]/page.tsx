@@ -15,7 +15,7 @@ type Props = {
 };
 
 function getWeekNumberFromId(id: string) {
-  const match = /^week_(\d{1,2})$/.exec(id);
+  const match = /^(?:week_)?(\d{1,2})$/.exec(id);
   if (!match) return null;
 
   const weekNumber = Number(match[1]);
@@ -36,7 +36,7 @@ export async function generateMetadata({
   return createPageMetadata({
     title,
     description,
-    path: `/journey/${id}`,
+    path: `/journey/${weekNumber}`,
 
     keywords: [
       `الأسبوع ${weekNumber} من الحمل`,
@@ -119,10 +119,10 @@ export default async function JourneyPage({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebPage",
-              "@id": `${BASE_URL}/journey/${id}#webpage`,
+              "@id": `${BASE_URL}/journey/${weekNo}#webpage`,
               name: `الأسبوع ${weekNo} من الحمل`,
               description: `تعرفي على تطورات الجنين في الأسبوع ${weekNo} من الحمل، وأعراض الحمل وأهم النصائح التي تساعدك خلال هذه المرحلة.`,
-              url: `${BASE_URL}/journey/${id}`,
+              url: `${BASE_URL}/journey/${weekNo}`,
               inLanguage: "ar",
               isPartOf: { "@id": `${BASE_URL}/#website` },
             }),
@@ -328,7 +328,7 @@ export default async function JourneyPage({
 
             {/* الأسبوع السابق */}
             <Link
-              href={`/journey/week_${Math.max(weekNo - 1, 1)}`}
+              href={`/journey/${Math.max(weekNo - 1, 1)}`}
               className="flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-container px-4 py-3 text-sm font-semibold text-on-surface"
             >
               <span className="material-symbols-outlined">
@@ -340,7 +340,7 @@ export default async function JourneyPage({
 
             {/* الأسبوع التالي */}
             <Link
-              href={`/journey/week_${Math.min(weekNo + 1, 40)}`}
+              href={`/journey/${Math.min(weekNo + 1, 41)}`}
               className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-on-primary"
             >
               الأسبوع التالي

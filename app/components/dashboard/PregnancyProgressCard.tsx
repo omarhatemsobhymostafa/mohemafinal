@@ -95,7 +95,7 @@ export default function PregnancyProgressCard({
       <Link
         href={
           pregnancyStats
-            ? `/journey/week_${pregnancyStats.week}`
+            ? `/journey/${pregnancyStats.week}`
             : "#pregnancy-date-calculator"
         }
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#ffb2be]/30 bg-[#8c354e] py-3 text-[13px] font-bold text-[#fff5f6] transition-colors hover:bg-[#a44760]"

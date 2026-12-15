@@ -19,8 +19,8 @@ export default function WeekSelector() {
   const [weeksData, setWeeksData] = useState<PregnancyWeek[]>([]);
   const [loadError, setLoadError] = useState("");
   const routeWeek = pathname.split("/").pop() ?? "";
-  const currentWeek = routeWeek.startsWith("week_")
-    ? getWeekNumber(routeWeek)
+  const currentWeek = /^\d{1,2}$/.test(routeWeek)
+    ? Number(routeWeek)
     : undefined;
   const activeTrimester =
     TRIMESTER_LINKS.find(
@@ -68,14 +68,12 @@ export default function WeekSelector() {
   }, []);
 
   useEffect(() => {
-    const currentWeek = pathname.split("/").pop();
-
-    if (currentWeek?.startsWith("week_")) {
+    if (currentWeek !== undefined) {
       // Remember the selected week so returning to the journey can preserve
       // the user's place, even when navigation starts outside the selector.
-      localStorage.setItem("selectedWeek", currentWeek);
+      localStorage.setItem("selectedWeek", `week_${currentWeek}`);
     }
-  }, [pathname]);
+  }, [currentWeek]);
 
   useEffect(() => {
     activeWeekRef.current?.scrollIntoView({

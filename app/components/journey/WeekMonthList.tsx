@@ -39,7 +39,7 @@ export default function WeekMonthList({
             <div className="flex w-max gap-2 rounded-full border-2 border-dashed border-stone-700 p-2">
               {monthWeeks.map((item) => {
                 const week = getWeekNumber(item.weekNumber);
-                const href = `/journey/${item.weekNumber}`;
+                const href = `/journey/${week}`;
                 const isActive = pathname === href;
 
                 return (

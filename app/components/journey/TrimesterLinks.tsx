@@ -25,7 +25,7 @@ export default function TrimesterLinks({
         {TRIMESTER_LINKS.map((trimester) => (
           <Link
             key={trimester.week}
-            href={`/journey/week_${trimester.week}`}
+            href={`/journey/${trimester.week}`}
             aria-current={
               trimester.week === activeTrimester.week ? "page" : undefined
             }
