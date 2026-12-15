@@ -17,6 +17,7 @@ export type GrowthStage = {
   year: string;
   monthWeek: string;
   timeUnit: string;
+  timeGroup: string;
   levelTitle: string;
   intro?: string;
   physicalUpgrade?: string;

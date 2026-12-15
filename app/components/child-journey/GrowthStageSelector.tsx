@@ -3,15 +3,45 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { GrowthStage } from "../../lib/api/types";
-import {
-  getGrowthStageGroupLabel,
-  getGrowthStageLabel,
-} from "../../lib/data/growth-stage";
+import { getGrowthStageLabel } from "../../lib/data/growth-stage";
 
 type GrowthStageSelectorProps = {
   stages: GrowthStage[];
   currentStageId?: number;
 };
+
+type GrowthStageGroup = {
+  key: string;
+  label: string;
+  stages: GrowthStage[];
+};
+
+const growthGroupLabels: Record<string, string> = {
+  "of-month-1": "أسابيع الشهر الأول",
+  "of-year-1": "أشهر السنة الأولى",
+  "of-year-2": "أشهر السنة الثانية",
+  "year-review": "الأعوام التالية",
+};
+
+function getGrowthStageGroups(stages: GrowthStage[]): GrowthStageGroup[] {
+  const groups = new Map<string, GrowthStageGroup>();
+
+  for (const stage of stages) {
+    let group = groups.get(stage.timeGroup);
+    if (!group) {
+      group = {
+        key: stage.timeGroup,
+        label: growthGroupLabels[stage.timeGroup] ?? stage.timeGroup,
+        stages: [],
+      };
+      groups.set(stage.timeGroup, group);
+    }
+
+    group.stages.push(stage);
+  }
+
+  return [...groups.values()];
+}
 
 export default function GrowthStageSelector({
   stages,
@@ -19,13 +49,7 @@ export default function GrowthStageSelector({
 }: GrowthStageSelectorProps) {
   const stagesRef = useRef<HTMLDivElement | null>(null);
   const activeStageRef = useRef<HTMLAnchorElement | null>(null);
-  const groups = stages.reduce<Map<string, GrowthStage[]>>((result, stage) => {
-    const groupLabel = getGrowthStageGroupLabel(stage);
-    const group = result.get(groupLabel) ?? [];
-    group.push(stage);
-    result.set(groupLabel, group);
-    return result;
-  }, new Map());
+  const groupedStages = getGrowthStageGroups(stages);
 
   useEffect(() => {
     activeStageRef.current?.scrollIntoView({
@@ -88,13 +112,13 @@ export default function GrowthStageSelector({
         id="growth-stage-scroller"
         ref={stagesRef}
       >
-        {[...groups.entries()].map(([groupLabel, groupStages]) => (
-          <div className="flex shrink-0 flex-col gap-2" key={groupLabel}>
-            <h3 className="px-2 text-sm font-bold text-stone-400">
-              {groupLabel}
+        {groupedStages.map((group) => (
+          <div key={group.key} className="flex shrink-0 flex-col gap-2">
+            <h3 className="px-2 text-sm font-bold text-on-surface-variant">
+              {group.label}
             </h3>
-            <div className="flex w-max gap-2 rounded-full border-2 border-dashed border-stone-700 p-2">
-              {groupStages.map((stage) => {
+            <div className="flex w-max gap-2 rounded-2xl border-2 border-dashed border-outline-variant p-2">
+              {group.stages.map((stage) => {
                 const isActive = currentStageId === stage.id;
 
                 return (

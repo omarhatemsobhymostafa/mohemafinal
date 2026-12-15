@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import GrowthStageSelector from "./GrowthStageSelector";
 import { ApiError } from "../../lib/api/client";
-import { getGrowthStages } from "../../lib/api/growth";
+import {
+  getGrowthStages,
+  getGrowthStagesByTimeGroup,
+} from "../../lib/api/growth";
 import type { GrowthStage } from "../../lib/api/types";
 import { getGrowthStageLabel } from "../../lib/data/growth-stage";
 import ScrollReavel from "../ui/ScrollReavel";
@@ -13,11 +16,35 @@ type GrowthJourneyProps = {
   stageId?: number;
 };
 
+function getContentAreas(stage: GrowthStage) {
+  return [
+    { title: "التطور الجسدي", icon: "accessibility_new", content: stage.physicalUpgrade },
+    { title: "التطور الحسي", icon: "visibility", content: stage.sensoryUpgrade },
+    { title: "التطور الاجتماعي", icon: "groups", content: stage.socialUpgrade },
+    { title: "النمو والتعلم", icon: "trending_up", content: stage.growth },
+    { title: "الرضاعة والتغذية", icon: "child_friendly", content: stage.breastfeeding },
+    { title: "النوم", icon: "bedtime", content: stage.sleeping },
+    { title: "الصحة", icon: "health_and_safety", content: stage.health },
+    { title: "الرعاية والسلامة", icon: "favorite", content: stage.care },
+    { title: "نشاط مقترح", icon: "sports_esports", content: stage.recommendedActivity },
+    { title: "أسئلة شائعة", icon: "quiz", content: stage.faqs },
+  ].filter((area) => Boolean(area.content));
+}
+
 export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
   const [stages, setStages] = useState<GrowthStage[]>([]);
+  const [childStages, setChildStages] = useState<GrowthStage[]>([]);
+  const [childrenForStageId, setChildrenForStageId] = useState<number | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [childrenError, setChildrenError] = useState("");
+  const [childrenErrorForStageId, setChildrenErrorForStageId] = useState<
+    number | null
+  >(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [childrenAttempt, setChildrenAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,8 +59,8 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
             error instanceof ApiError && error.status === 401
               ? "خدمة بيانات نمو الطفل العامة ترفض الطلب حاليًا."
               : error instanceof Error
-              ? error.message
-              : "تعذر تحميل مراحل نمو الطفل.",
+                ? error.message
+                : "تعذر تحميل مراحل نمو الطفل.",
           );
         }
       })
@@ -51,6 +78,40 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
       ? -1
       : stages.findIndex((stage) => stage.id === stageId);
   const stage = currentIndex >= 0 ? stages[currentIndex] : null;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (isLoading || !stage) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    getGrowthStagesByTimeGroup(stage.timeGroup)
+      .then((result) => {
+        if (!cancelled) {
+          setChildStages(result.filter((childStage) => childStage.id !== stage.id));
+          setChildrenForStageId(stage.id);
+          setChildrenError("");
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setChildrenError(
+            error instanceof Error
+              ? error.message
+              : "تعذر تحميل المراحل المرتبطة.",
+          );
+          setChildrenErrorForStageId(stage.id);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [childrenAttempt, isLoading, stage]);
+
   const previousStage = currentIndex > 0 ? stages[currentIndex - 1] : null;
   const nextStage =
     currentIndex >= 0 && currentIndex < stages.length - 1
@@ -58,20 +119,7 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
       : null;
   const stageLabel = stage ? getGrowthStageLabel(stage) : "";
 
-  const contentAreas = stage
-    ? [
-        { title: "التطور الجسدي", icon: "accessibility_new", content: stage.physicalUpgrade },
-        { title: "التطور الحسي", icon: "visibility", content: stage.sensoryUpgrade },
-        { title: "التطور الاجتماعي", icon: "groups", content: stage.socialUpgrade },
-        { title: "النمو والتعلم", icon: "trending_up", content: stage.growth },
-        { title: "الرضاعة والتغذية", icon: "child_friendly", content: stage.breastfeeding },
-        { title: "النوم", icon: "bedtime", content: stage.sleeping },
-        { title: "الصحة", icon: "health_and_safety", content: stage.health },
-        { title: "الرعاية والسلامة", icon: "favorite", content: stage.care },
-        { title: "نشاط مقترح", icon: "sports_esports", content: stage.recommendedActivity },
-        { title: "أسئلة شائعة", icon: "quiz", content: stage.faqs },
-      ].filter((area) => Boolean(area.content))
-    : [];
+  const contentAreas = stage ? getContentAreas(stage) : [];
 
   return (
     <main
@@ -90,9 +138,28 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
         </header>
 
         {isLoading ? (
-          <p className="text-sm text-on-surface-variant" role="status">
-            جارٍ تحميل مراحل نمو الطفل...
-          </p>
+          <div
+            aria-label="جارٍ تحميل مراحل نمو الطفل"
+            aria-busy="true"
+            className="grid gap-5 lg:grid-cols-2 lg:gap-6"
+            role="status"
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <section
+                key={item}
+                aria-hidden="true"
+                className="grid gap-4 rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="skeleton skeleton-circle h-12 w-12 shrink-0" />
+                  <div className="skeleton h-6 w-1/3" />
+                </div>
+                <div className="skeleton h-4 w-full" />
+                <div className="skeleton h-4 w-full" />
+                <div className="skeleton h-4 w-3/4" />
+              </section>
+            ))}
+          </div>
         ) : loadError ? (
           <div className="grid gap-3" role="alert">
             <p className="text-sm text-error">{loadError}</p>
@@ -101,6 +168,7 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
               onClick={() => {
                 setIsLoading(true);
                 setLoadError("");
+                setChildrenError("");
                 setLoadAttempt((attempt) => attempt + 1);
               }}
               type="button"
@@ -115,6 +183,22 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
         ) : (
           <>
             <GrowthStageSelector stages={stages} currentStageId={stageId} />
+
+            {stage && childrenErrorForStageId === stage.id && childrenError && (
+              <div className="grid gap-3" role="alert">
+                <p className="text-sm text-error">{childrenError}</p>
+                <button
+                  className="min-h-11 w-fit rounded-xl border border-outline-variant px-4 text-sm font-semibold text-on-surface"
+                  onClick={() => {
+                    setChildrenError("");
+                    setChildrenAttempt((attempt) => attempt + 1);
+                  }}
+                  type="button"
+                >
+                  إعادة المحاولة
+                </button>
+              </div>
+            )}
 
             {stageId === undefined ? (
               <p className="text-on-surface-variant">
@@ -132,6 +216,31 @@ export default function GrowthJourney({ stageId }: GrowthJourneyProps) {
               </div>
             ) : (
               <>
+                {childrenForStageId === stage.id && childStages.length > 0 && (
+                  <section
+                    aria-labelledby="growth-children-title"
+                    className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"
+                  >
+                    <h2
+                      id="growth-children-title"
+                      className="mb-4 text-lg font-bold text-on-surface"
+                    >
+                      مراحل هذا العمر
+                    </h2>
+                    <div className="flex flex-wrap gap-2">
+                      {childStages.map((childStage) => (
+                        <Link
+                          className="rounded-full bg-surface-container px-4 py-2 text-sm font-medium text-on-surface transition hover:bg-primary hover:text-on-primary"
+                          href={`/child-journey/${childStage.id}`}
+                          key={childStage.id}
+                        >
+                          {getGrowthStageLabel(childStage)}
+                        </Link>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
                   <ScrollReavel>
                     <section className="h-full rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">

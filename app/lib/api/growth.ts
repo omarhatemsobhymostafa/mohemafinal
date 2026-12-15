@@ -3,37 +3,42 @@ import type { GrowthStage } from "./types";
 
 type ApiGrowthRecord = Record<string, unknown>;
 
-const growthFields = [
-  ["intro", "intro"],
-  ["physicalUpgrade", "physical-upgrade"],
-  ["sensoryUpgrade", "sensory-upgrade"],
-  ["socialUpgrade", "social-upgrade"],
-  ["growth", "growth"],
-  ["breastfeeding", "breastfeeding"],
-  ["sleeping", "sleeping"],
-  ["recommendedActivity", "recommended-activity"],
-  ["health", "health"],
-  ["care", "care"],
-  ["faqs", "faqs"],
-  ["finalMessage", "final-message"],
-] as const;
+// Some existing server records use these legacy misspellings, so normalize
+// them here instead of changing the public API or losing the stored content.
+const growthFields: { name: string; responseKeys: string[] }[] = [
+  { name: "intro", responseKeys: ["intro"] },
+  { name: "physicalUpgrade", responseKeys: ["physicalUpgrade", "physical-upgrade"] },
+  {
+    name: "sensoryUpgrade",
+    responseKeys: ["sensoryUpgrade", "sensory-upgrade", "sensoryUpdrage"],
+  },
+  {
+    name: "socialUpgrade",
+    responseKeys: ["socialUpgrade", "social-upgrade", "scoialUpgrade"],
+  },
+  { name: "growth", responseKeys: ["growth"] },
+  { name: "breastfeeding", responseKeys: ["breastfeeding"] },
+  { name: "sleeping", responseKeys: ["sleeping"] },
+  {
+    name: "recommendedActivity",
+    responseKeys: ["recommendedActivity", "recommended-activity", "recommendedActivities"],
+  },
+  { name: "health", responseKeys: ["health"] },
+  { name: "care", responseKeys: ["care"] },
+  { name: "faqs", responseKeys: ["faqs"] },
+  { name: "finalMessage", responseKeys: ["finalMessage", "final-message"] },
+];
 
-function readOptionalString(
-  record: ApiGrowthRecord,
-  camelCaseKey: string,
-  dashedKey = camelCaseKey,
-) {
-  const value = record[camelCaseKey] ?? record[dashedKey];
-  if (typeof value === "string") return value;
+function readOptionalString(record: ApiGrowthRecord, ...keys: string[]) {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string") return value;
+  }
   return undefined;
 }
 
-function readRequiredString(
-  record: ApiGrowthRecord,
-  camelCaseKey: string,
-  dashedKey = camelCaseKey,
-) {
-  const value = readOptionalString(record, camelCaseKey, dashedKey);
+function readRequiredString(record: ApiGrowthRecord, ...keys: string[]) {
+  const value = readOptionalString(record, ...keys);
   if (value === undefined) {
     throw new Error("استجابة مراحل نمو الطفل من الخادم غير صالحة.");
   }
@@ -54,15 +59,21 @@ function normalizeGrowthStage(value: unknown): GrowthStage {
   const stage: GrowthStage = {
     id,
     year: readRequiredString(record, "year"),
-    monthWeek: readRequiredString(record, "monthWeek", "month-week"),
+    monthWeek: readRequiredString(
+      record,
+      "monthWeek",
+      "month-week",
+      "monthWeak",
+    ),
     timeUnit: readRequiredString(record, "timeUnit", "time-unit"),
+    timeGroup: readRequiredString(record, "timeGroup", "time-group"),
     levelTitle: readRequiredString(record, "levelTitle", "level-title"),
   };
 
-  for (const [camelCaseKey, dashedKey] of growthFields) {
-    const field = readOptionalString(record, camelCaseKey, dashedKey);
+  for (const { name, responseKeys } of growthFields) {
+    const field = readOptionalString(record, ...responseKeys);
     if (field !== undefined) {
-      Object.assign(stage, { [camelCaseKey]: field });
+      Object.assign(stage, { [name]: field });
     }
   }
 
@@ -73,6 +84,20 @@ export async function getGrowthStages(): Promise<GrowthStage[]> {
   const payload = await apiRequest<unknown>("/api/v1/growth", {
     cache: "no-store",
   });
+  return normalizeGrowthStages(payload);
+}
+
+export async function getGrowthStagesByTimeGroup(
+  timeGroup: string,
+): Promise<GrowthStage[]> {
+  const payload = await apiRequest<unknown>(
+    `/api/v1/growth/timeGroup/${encodeURIComponent(timeGroup)}`,
+    { cache: "no-store" },
+  );
+  return normalizeGrowthStages(payload);
+}
+
+function normalizeGrowthStages(payload: unknown): GrowthStage[] {
   if (!Array.isArray(payload)) {
     throw new Error("استجابة مراحل نمو الطفل من الخادم غير صالحة.");
   }

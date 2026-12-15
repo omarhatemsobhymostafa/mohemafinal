@@ -60,8 +60,7 @@ function getStagePeriodNumber(stage: GrowthStage) {
 }
 
 function getYearNumber(year: string) {
-  const match = normalizeDigits(year).match(/year\s*(\d+)/i);
-  return match ? Number(match[1]) : 0;
+  return extractNumber(year);
 }
 
 function isTimeUnit(value: string, units: string[]) {
@@ -79,41 +78,22 @@ export function getGrowthStageLabel(stage: GrowthStage) {
   }
 
   if (isTimeUnit(unit, ["شهر", "شهور", "أشهر", "اشهر", "month"])) {
-    const ordinal = getOrdinal(monthWeek);
-    const monthLabel = ordinal ? `الشهر ${ordinal}` : monthWeek;
+    const monthNumber = getStagePeriodNumber(stage);
+    const monthLabel =
+      monthNumber !== undefined ? `الشهر ${monthNumber}` : monthWeek;
     const yearNumber = getYearNumber(stage.year);
-    return yearNumber > 0
+    return yearNumber !== undefined && yearNumber > 1
       ? `عام ${yearNumber} · ${monthLabel}`
       : monthLabel;
   }
 
   if (isTimeUnit(unit, ["سنة", "سنوات", "عام", "أعوام", "year"])) {
     const yearNumber =
-      getYearNumber(stage.year) || extractNumber(monthWeek) || 0;
+      getYearNumber(stage.year) ?? extractNumber(monthWeek) ?? 0;
     return yearNumber > 0 ? `عام ${yearNumber}` : monthWeek;
   }
 
   return monthWeek || stage.levelTitle;
-}
-
-export function getGrowthStageGroupLabel(stage: GrowthStage) {
-  if (
-    isTimeUnit(stage.timeUnit, [
-      "أسبوع",
-      "اسبوع",
-      "أسابيع",
-      "اسابيع",
-      "week",
-    ])
-  ) {
-    return "الأسابيع";
-  }
-  if (isTimeUnit(stage.timeUnit, ["سنة", "سنوات", "عام", "أعوام", "year"])) {
-    return "الأعوام";
-  }
-
-  const yearNumber = getYearNumber(stage.year);
-  return yearNumber > 0 ? `عام ${yearNumber}` : "الشهور الأولى";
 }
 
 export function getGrowthStageForAge(
